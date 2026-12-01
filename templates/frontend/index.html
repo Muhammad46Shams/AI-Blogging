@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Blog Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f4f6fb;
+            color: #1f2937;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- Navbar ---------- */
+        .navbar {
+            background: #4f46e5;
+            color: #fff;
+            padding: 18px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .navbar .brand {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .navbar .nav-links span {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        .navbar .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .navbar .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .navbar .nav-links a.btn-outline {
+            border: 2px solid #fff;
+        }
+
+        /* ---------- Main content ---------- */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            padding: 60px 16px;
+        }
+
+        .card {
+            background: #fff;
+            width: 100%;
+            max-width: 720px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h1 {
+            font-size: 32px;
+            margin-bottom: 16px;
+            color: #111827;
+        }
+
+        .card p {
+            font-size: 17px;
+            line-height: 1.6;
+            color: #4b5563;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin: 32px 0 12px;
+            color: #111827;
+        }
+
+        .generate-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .generate-form input {
+            flex: 1;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .generate-form input:focus {
+            border-color: #4f46e5;
+        }
+
+        .generate-form button {
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background: #4f46e5;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .generate-form button:hover {
+            background: #4338ca;
+        }
+
+        .generate-form button:disabled {
+            background: #a5b4fc;
+            cursor: not-allowed;
+        }
+
+        /* ---------- Loading indicator ---------- */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 0;
+        }
+
+        .loading[hidden] {
+            display: none;
+        }
+
+        .loader-circle {
+            width: 56px;
+            height: 56px;
+            border: 6px solid #c7d2fe;
+            border-top-color: #4f46e5;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ---------- Generated blog ---------- */
+        .blog-section {
+            margin-top: 40px;
+            padding-top: 8px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .blog-content {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+            min-height: 160px;
+        }
+
+        .blog-content p {
+            color: #374151;
+            margin-bottom: 16px;
+        }
+
+        .blog-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .blog-content .blog-title {
+            font-size: 24px;
+            line-height: 1.3;
+            color: #111827;
+            margin-bottom: 20px;
+        }
+
+        .blog-content .blog-heading {
+            font-size: 18px;
+            color: #111827;
+            margin: 24px 0 8px;
+        }
+
+        .blog-content .blog-error {
+            color: #b91c1c;
+        }
+
+        .blog-content .blog-placeholder {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 16px;
+            }
+
+            .navbar .brand {
+                font-size: 22px;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .generate-form {
+                flex-direction: column;
+            }
+        }
+        @media (max-width: 700px) {
+            .navbar {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .navbar .nav-links {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .navbar .nav-links a {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="{% url 'index' %}" class="brand">AI Blog Generator</a>
+
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'all_blogs' %}">Saved Blog Posts</a>
+                <span>Hi, {{ user.username }}</span>
+                <a href="{% url 'logout' %}" class="btn-outline">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'signup' %}" class="btn-outline">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main>
+        <div class="card">
+            <h1>Welcome to AI Blog Generator</h1>
+            <p>
+                Turn any YouTube video into a well-written blog post in seconds.
+                Our AI listens to the video, picks out the key ideas, and writes
+                a clear, readable article for you.
+            </p>
+            <p>
+                Paste a YouTube link below and let the AI do the rest.
+            </p>
+
+            <h2>Enter YouTube Video Link</h2>
+            <form class="generate-form" method="post">
+                {% csrf_token %}
+                <input
+                    id="youtubeLink"
+                    type="url"
+                    name="youtube_link"
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    required
+                >
+                <button id="generateBlogButton" type="submit">Generate Blog</button>
+            </form>
+
+            <!-- Generated blog display -->
+            <section class="blog-section">
+                <h2>Generated Blog</h2>
+
+                <!-- Loader circle (hidden until a blog is being generated) -->
+                <div id="loadingIndicator" class="loading" role="status" aria-label="Generating blog" hidden>
+                    <div class="loader-circle"></div>
+                </div>
+
+                <div id="blogContent" class="blog-content">
+                    {% if blog_content %}
+                        {{ blog_content|linebreaks }}
+                    {% else %}
+                        <p class="blog-placeholder">
+                            Your generated blog will appear here.
+                        </p>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 AI Blog Generator
+    </footer>
+
+    <script>
+        const form = document.querySelector('.generate-form');
+        const youtubeLinkInput = document.getElementById('youtubeLink');
+        const generateButton = document.getElementById('generateBlogButton');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const blogContent = document.getElementById('blogContent');
+        const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        // Show a message (or the generated blog) inside the blog box.
+        // textContent is used so nothing from the server is run as HTML.
+        function showBlog(text, isError = false) {
+            blogContent.innerHTML = '';
+            text.split('\n').map((line) => line.trim()).filter(Boolean).forEach((line) => {
+                // A short line that doesn't end like a sentence is treated as a section heading
+                const isHeading = !isError && line.length < 80 && !/[.!?:]$/.test(line);
+                const el = document.createElement(isHeading ? 'h4' : 'p');
+                el.textContent = line;
+                if (isHeading) el.classList.add('blog-heading');
+                if (isError) el.classList.add('blog-error');
+                blogContent.appendChild(el);
+            });
+        }
+
+        function setLoading(isLoading) {
+            loadingIndicator.hidden = !isLoading;
+            blogContent.hidden = isLoading;
+            generateButton.disabled = isLoading;
+            generateButton.textContent = isLoading ? 'Generating...' : 'Generate Blog';
+        }
+
+        async function generateBlog(event) {
+            event.preventDefault();  // don't reload the page
+
+            const youtubeLink = youtubeLinkInput.value.trim();
+            if (!youtubeLink) {
+                alert('Please enter a YouTube link.');
+                youtubeLinkInput.focus();
+                return;
+            }
+
+            const url = '/generate-blog/';
+            setLoading(true);
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken,
+                    },
+                    body: JSON.stringify({ link: youtubeLink }),
+                });
+
+                // If the server sent back something that isn't JSON, use an empty object
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Something went wrong.');
+                }
+
+                showBlog(data.content);
+
+                // Show the YouTube video title above the blog
+                if (data.title) {
+                    const heading = document.createElement('h3');
+                    heading.className = 'blog-title';
+                    heading.textContent = data.title;
+                    blogContent.prepend(heading);
+                }
+            } catch (error) {
+                console.error('Error generating blog:', error);
+                showBlog(error.message || 'Something went wrong. Please try again.', true);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        form.addEventListener('submit', generateBlog);
+    </script>
+
+</body>
+</html>
